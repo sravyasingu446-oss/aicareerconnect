@@ -1,0 +1,351 @@
+================================================================================
+  AI CAREER CONNECT — PROJECT STRUCTURE EXPLANATION
+================================================================================
+
+Below is the full directory tree followed by a detailed explanation of
+WHY each folder and file exists and what role it plays.
+
+
+DIRECTORY TREE
+──────────────
+
+aicareerconnect/
+│
+├── run.py                        ← Application entry-point
+├── config.py                     ← Centralised configuration
+├── requirements.txt              ← Python dependencies
+├── .env.example                  ← Environment variable template
+├── .gitignore                    ← Git ignore rules
+├── explanation.txt               ← This file (project documentation)
+│
+├── app/                          ← Main application package
+│   ├── __init__.py               ← Application factory (create_app)
+│   ├── models.py                 ← SQLAlchemy ORM models
+│   │
+│   ├── routes/                   ← Blueprint route handlers
+│   │   ├── __init__.py
+│   │   ├── main.py               ← Landing & static pages
+│   │   ├── auth.py               ← Login / Register / Logout
+│   │   ├── career.py             ← AI career chat (Mistral)
+│   │   ├── dashboard.py          ← Dynamic dashboard (Plotly)
+│   │   └── speech.py             ← STT & TTS REST endpoints
+│   │
+│   ├── services/                 ← Business logic / external APIs
+│   │   ├── __init__.py
+│   │   ├── mistral_service.py    ← Mistral AI wrapper
+│   │   └── speech_service.py     ← Speech-to-Text & Text-to-Speech
+│   │
+│   ├── templates/                ← Jinja2 HTML templates
+│   │   ├── base.html             ← Master layout (nav, footer, CDNs)
+│   │   ├── main/
+│   │   │   ├── index.html        ← Landing page
+│   │   │   └── about.html        ← About page
+│   │   ├── auth/
+│   │   │   ├── login.html        ← Login form
+│   │   │   └── register.html     ← Registration form
+│   │   ├── career/
+│   │   │   ├── sessions.html     ← Session list
+│   │   │   └── chat.html         ← Chat interface + voice
+│   │   └── dashboard/
+│   │       └── overview.html     ← Charts & metrics
+│   │
+│   └── static/                   ← Static assets (served by Flask)
+│       ├── css/
+│       │   └── style.css         ← Global stylesheet (dark theme)
+│       └── js/
+│           └── app.js            ← Shared client-side JS
+│
+├── tests/                        ← Automated tests
+│   ├── __init__.py
+│   └── test_app.py               ← Smoke tests
+│
+├── instance/                     ← (auto-created) SQLite DB lives here
+├── uploads/                      ← (auto-created) temp audio uploads
+└── tts_cache/                    ← (auto-created) cached TTS mp3 files
+
+
+================================================================================
+  WHY EACH FOLDER / FILE EXISTS
+================================================================================
+
+
+1.  run.py  (Root)
+    ─────────────
+    WHY:  Single entry-point to start the server (`python run.py`).
+          It imports the factory function and calls it.
+          Keeps the "how to run" logic separate from "how to build" logic.
+          Without this, every developer would need to know the internal
+          module path to start the app.
+
+
+2.  config.py  (Root)
+    ──────────────────
+    WHY:  Centralises ALL configuration (DB URI, API keys, secret keys,
+          upload limits) in one place.  Uses `python-dotenv` to read a
+          `.env` file so secrets never appear in source code.
+          Supports multiple environments (Dev / Test / Prod) via classes.
+          → If you hard-coded config inside routes, changing one setting
+            would mean hunting across 10+ files.
+
+
+3.  requirements.txt  (Root)
+    ────────────────────────
+    WHY:  Lists every Python dependency with pinned versions so any
+          developer can recreate the exact same environment:
+              pip install -r requirements.txt
+          Without pinning, a minor library update could silently break
+          the app in production.
+
+
+4.  .env.example  (Root)
+    ─────────────────────
+    WHY:  Documents which environment variables the project expects
+          (MISTRAL_API_KEY, SECRET_KEY, etc.) without exposing real
+          values.  New developers copy this to `.env` and fill in
+          their own keys.  The real `.env` is git-ignored.
+
+
+5.  .gitignore  (Root)
+    ───────────────────
+    WHY:  Prevents sensitive and generated files from being committed:
+          • .env          → secrets
+          • instance/     → SQLite database
+          • __pycache__/  → bytecode
+          • uploads/      → user audio files
+          • tts_cache/    → generated mp3s
+
+
+================================================================================
+
+6.  app/  (Main Application Package)
+    ─────────────────────────────────
+    WHY:  Encapsulates the entire Flask application inside a Python
+          package.  This enables the "Application Factory" pattern —
+          the app is built by calling `create_app()` rather than being
+          a global singleton.
+          Benefits:
+          • Multiple app instances (one for testing, one for prod)
+          • No circular imports
+          • Clean separation between config, routes, and models
+
+
+7.  app/__init__.py  (Application Factory)
+    ──────────────────────────────────────
+    WHY:  Contains the `create_app()` function that:
+          1. Creates the Flask instance
+          2. Loads configuration
+          3. Initialises extensions (SQLAlchemy, Migrate, LoginManager)
+          4. Registers every Blueprint (main, auth, career, dashboard, speech)
+          5. Creates database tables on first run
+          This is the "assembly point" — it wires everything together.
+
+
+8.  app/models.py  (Database Models)
+    ─────────────────────────────────
+    WHY:  Defines the database schema as Python classes using SQLAlchemy ORM.
+          Each class maps to a SQLite table:
+
+          • User           → registered users (login/auth)
+          • CareerSession   → one conversation thread per user
+          • ChatMessage     → individual messages (user + AI) within a session
+          • Skill           → skills extracted by AI for dashboard analytics
+
+          Having all models in one file keeps imports simple.  If the project
+          grows beyond ~10 models, you'd split into app/models/user.py, etc.
+
+
+================================================================================
+
+9.  app/routes/  (Blueprint Route Handlers)
+    ───────────────────────────────────────
+    WHY:  Flask Blueprints split your URL handlers by feature domain.
+          Without blueprints, a single `routes.py` would grow to 1000+ lines.
+
+    9a. routes/main.py
+        → Landing page ("/") and About page ("/about").
+        → These are public pages, no login required.
+
+    9b. routes/auth.py      (url_prefix = /auth)
+        → Register, Login, Logout.
+        → Uses Werkzeug's `generate_password_hash` / `check_password_hash`
+          so plain-text passwords are NEVER stored.
+
+    9c. routes/career.py    (url_prefix = /career)
+        → Core feature: AI career advising chat.
+        → Creates sessions, sends user messages to Mistral, stores replies.
+        → Also extracts skills from AI responses to feed the dashboard.
+
+    9d. routes/dashboard.py (url_prefix = /dashboard)
+        → Queries the DB for session counts, message counts, and skills.
+        → Builds Plotly chart JSON server-side and passes it to the template.
+        → The template renders interactive charts with Plotly.js.
+
+    9e. routes/speech.py    (url_prefix = /speech)
+        → POST /speech/stt : accepts audio file upload → returns text.
+        → POST /speech/tts : accepts text JSON → returns mp3 audio.
+        → These are REST-style endpoints consumed by the chat UI's JS.
+
+
+================================================================================
+
+10. app/services/  (Business Logic Layer)
+    ─────────────────────────────────────
+    WHY:  Separates "how we talk to external APIs" from "how we handle
+          HTTP requests."  Routes stay thin — they validate input, call
+          a service, and return a response.
+
+    10a. services/mistral_service.py
+         → Wraps the Mistral AI SDK.
+         → `chat()` sends conversation history and returns the AI reply.
+         → `extract_skills()` asks Mistral to pull skill names from text.
+         → If you later swap Mistral for OpenAI or Gemini, you only
+           change THIS file — no route changes needed.
+
+    10b. services/speech_service.py
+         → `transcribe_audio()` : uses SpeechRecognition library to
+           convert a .wav file to text (via Google's free STT API).
+         → `synthesise_speech()` : uses gTTS to convert text to .mp3.
+           Uses content-hash filenames so the same text is never
+           re-synthesised (built-in caching).
+
+
+================================================================================
+
+11. app/templates/  (Jinja2 HTML Templates)
+    ───────────────────────────────────────
+    WHY:  Flask uses Jinja2 for server-side HTML rendering.
+          Templates are organised into sub-folders that mirror the
+          blueprint names (main/, auth/, career/, dashboard/).
+
+    11a. base.html
+         → Master layout inherited by every page.
+         → Contains: <head> (fonts, Plotly CDN, CSS), navbar, flash
+           messages, {% block content %}, footer, app.js.
+         → Avoids repeating the same HTML skeleton in every page.
+
+    11b. main/index.html & main/about.html
+         → Public-facing pages (hero section, feature cards, about text).
+
+    11c. auth/login.html & auth/register.html
+         → Forms for authentication.  POST to the auth blueprint.
+
+    11d. career/sessions.html
+         → Lists all career sessions for the logged-in user.
+         → "New Session" button calls the API and redirects to the chat.
+
+    11e. career/chat.html
+         → The chat interface.  Contains:
+           • Message history (scrollable)
+           • Text input + Send button
+           • 🎙️ Record button (Speech-to-Text via MediaRecorder API)
+           • Click-on-AI-message to hear it (Text-to-Speech)
+
+    11f. dashboard/overview.html
+         → Metric cards (sessions, messages, skills counts).
+         → Two Plotly charts: skills bar chart + sessions timeline.
+
+
+================================================================================
+
+12. app/static/  (Static Assets)
+    ────────────────────────────
+    WHY:  Flask serves files from `static/` at the URL `/static/...`.
+          Organised into sub-folders by file type.
+
+    12a. static/css/style.css
+         → Complete design system: CSS custom properties (design tokens),
+           dark theme, glassmorphism navbar, glowing buttons, responsive
+           grids, chat bubbles, dashboard cards.
+
+    12b. static/js/app.js
+         → Shared client-side JS (currently auto-dismiss alerts).
+         → Page-specific JS (chat, recording) is inline in templates
+           to keep it co-located with the HTML it manipulates.
+
+
+================================================================================
+
+13. tests/  (Automated Test Suite)
+    ──────────────────────────────
+    WHY:  Contains pytest test files that verify the app works.
+          `test_app.py` has smoke tests — they create a test client with
+          the 'testing' config and verify that key routes return HTTP 200.
+          As the app grows, you'd add:
+          • tests/test_auth.py       → registration & login flows
+          • tests/test_career.py     → chat send/receive
+          • tests/test_dashboard.py  → chart data correctness
+          • tests/test_speech.py     → STT/TTS endpoints
+
+
+================================================================================
+
+14. instance/  (Auto-Created at Runtime)
+    ────────────────────────────────────
+    WHY:  Flask's default location for the SQLite database file
+          (`aicareerconnect.db`).  It's git-ignored because:
+          • Each developer has their own local data.
+          • Production uses a different DB path anyway.
+
+
+15. uploads/  (Auto-Created at Runtime)
+    ───────────────────────────────────
+    WHY:  Temporary storage for audio files uploaded via the
+          Speech-to-Text endpoint.  Files are deleted after processing.
+          Git-ignored because uploaded content is transient.
+
+
+16. tts_cache/  (Auto-Created at Runtime)
+    ─────────────────────────────────────
+    WHY:  Caches generated TTS mp3 files.  The filename is a hash of the
+          text content, so identical text is never re-synthesised.
+          Git-ignored because cache files are regenerable.
+
+
+================================================================================
+  HOW TO RUN
+================================================================================
+
+1. Create a virtual environment:
+       python -m venv venv
+       venv\Scripts\activate        (Windows)
+
+2. Install dependencies:
+       pip install -r requirements.txt
+
+3. Set up environment variables:
+       copy .env.example .env
+       # Edit .env and add your MISTRAL_API_KEY
+
+4. Run the application:
+       python run.py
+
+5. Open in browser:
+       http://localhost:5000
+
+6. Run tests:
+       pytest tests/
+
+================================================================================
+  ARCHITECTURE SUMMARY
+================================================================================
+
+  ┌─────────┐     ┌──────────────┐     ┌──────────────┐
+  │ Browser │────▶│  Flask Routes │────▶│   Services   │
+  │  (HTML  │◀────│  (Blueprints) │◀────│ (Mistral AI, │
+  │  + JS)  │     │              │     │  Speech)     │
+  └─────────┘     └──────┬───────┘     └──────────────┘
+                         │
+                  ┌──────▼───────┐
+                  │   SQLAlchemy  │
+                  │   (Models)   │
+                  └──────┬───────┘
+                         │
+                  ┌──────▼───────┐
+                  │   SQLite DB   │
+                  └──────────────┘
+
+  Request Flow:
+  Browser → Route (validates input) → Service (calls API / processes)
+         → Model (reads/writes DB) → Template (renders HTML) → Browser
+
+================================================================================

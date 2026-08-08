@@ -1,0 +1,25 @@
+# Core Framework
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-Login==0.6.3
+Flask-WTF==1.2.2
+
+# Environment Variables
+python-dotenv==1.1.0
+
+# Mistral AI Integration
+mistralai==1.7.0
+
+# Speech-to-Text (OpenAI Whisper — runs locally, no API key needed)
+SpeechRecognition==3.14.3
+pydub==0.25.1
+
+# Text-to-Speech
+gTTS==2.5.4
+
+# Dashboard & Data
+plotly==6.1.2
+
+# Testing
+pytest==8.4.0
