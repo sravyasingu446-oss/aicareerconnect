@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Career Recommendations — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+    <div class="section-header">
+        <div>
+            <h1>AI Career Recommendations</h1>
+            <p class="section-subtitle">Personalized career guidance, skill gaps, roadmap, course ideas, and job suggestions.</p>
+        </div>
+        <a href="{{ url_for('career.profile') }}" class="btn btn-outline">Edit Profile</a>
+    </div>
+
+    <div class="recommendation-grid">
+        <div class="recommendation-card">
+            <h2>Suggested Careers</h2>
+            <pre>{{ career_suggestions }}</pre>
+        </div>
+        <div class="recommendation-card">
+            <h2>Skill Gap Analysis</h2>
+            <pre>{{ gap_summary }}</pre>
+        </div>
+        <div class="recommendation-card">
+            <h2>Career Roadmap</h2>
+            <pre>{{ roadmap }}</pre>
+        </div>
+        <div class="recommendation-card">
+            <h2>Course Recommendations</h2>
+            <pre>{{ course_recs }}</pre>
+        </div>
+        <div class="recommendation-card">
+            <h2>Job & Internship Suggestions</h2>
+            <pre>{{ job_suggestions }}</pre>
+        </div>
+    </div>
+</section>
+{% endblock %}

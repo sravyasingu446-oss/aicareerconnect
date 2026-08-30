@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+    <div class="section-header">
+        <div>
+            <h1>AI Resume Analyzer</h1>
+            <p class="section-subtitle">Upload your resume and get feedback on strengths, weaknesses, and improvements.</p>
+        </div>
+    </div>
+
+    <div class="auth-card session-form-card">
+        <form method="POST" action="{{ url_for('career.resume') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="resume">Resume PDF</label>
+                <input type="file" id="resume" name="resume" accept="application/pdf" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Analyze Resume</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="recommendation-card" style="margin-top: 2rem;">
+        <h2>Resume Analysis Result</h2>
+        <pre>{{ result }}</pre>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

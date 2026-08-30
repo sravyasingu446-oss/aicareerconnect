@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Career Sessions — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+    <div class="section-header">
+        <div>
+            <h1>Your Career Sessions</h1>
+            <p class="section-subtitle">Open an existing session or create a new chat to start getting AI career advice.</p>
+        </div>
+        <a href="{{ url_for('career.new_session') }}" class="btn btn-primary">+ New Session</a>
+    </div>
+
+    <div class="feature-grid" style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('career.profile') }}" class="feature-card">
+            <div class="feature-icon">👤</div>
+            <h3>Profile</h3>
+            <p>Update your education, skills and career goal.</p>
+        </a>
+        <a href="{{ url_for('career.recommendations') }}" class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Recommendations</h3>
+            <p>See AI career pathways and skill gaps.</p>
+        </a>
+        <a href="{{ url_for('career.resume') }}" class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Resume</h3>
+            <p>Upload your CV and get AI feedback.</p>
+        </a>
+        <a href="{{ url_for('career.interview') }}" class="feature-card">
+            <div class="feature-icon">🎤</div>
+            <h3>Interview</h3>
+            <p>Practice questions and review answers.</p>
+        </a>
+    </div>
+
+    <div class="session-list">
+        {% if sessions %}
+            {% for session in sessions %}
+            <a href="{{ url_for('career.chat_view', session_id=session.id) }}" class="session-card">
+                <h3>{{ session.title }}</h3>
+                <p class="session-meta">
+                    {{ session.messages.count() }} messages •
+                    {{ session.updated_at.strftime('%b %d, %Y') }}
+                </p>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>No sessions yet. Start your first career chat!</p>
+                <a href="{{ url_for('career.new_session') }}" class="btn btn-primary btn-block" style="max-width: 260px; margin: 1rem auto 0; display: inline-flex; justify-content: center;">Create your first session</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

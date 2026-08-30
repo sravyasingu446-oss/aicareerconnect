@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+    <h1>Career Dashboard</h1>
+
+    <!-- ── Metric Cards ─────────────────────────────────────────── -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <span class="metric-value">{{ total_sessions }}</span>
+            <span class="metric-label">Sessions</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-value">{{ total_messages }}</span>
+            <span class="metric-label">Messages</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-value">{{ total_skills }}</span>
+            <span class="metric-label">Skills Identified</span>
+        </div>
+    </div>
+
+    <!-- ── Charts ───────────────────────────────────────────────── -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div id="skills-chart"></div>
+        </div>
+        <div class="chart-card">
+            <div id="timeline-chart"></div>
+        </div>
+    </div>
+</section>
+
+{% block scripts %}
+<script>
+    Plotly.newPlot('skills-chart',   {{ skills_chart|safe }},   {{ skills_layout|safe }});
+    Plotly.newPlot('timeline-chart', {{ timeline_chart|safe }}, {{ timeline_layout|safe }});
+</script>
+{% endblock %}
+{% endblock %}

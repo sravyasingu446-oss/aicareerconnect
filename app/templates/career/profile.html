@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Student Profile — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+    <div class="section-header">
+        <div>
+            <h1>Student Profile</h1>
+            <p class="section-subtitle">Capture your education, skills, interests, and career goals.</p>
+        </div>
+        <a href="{{ url_for('career.recommendations') }}" class="btn btn-primary">View Recommendations</a>
+    </div>
+
+    <div class="auth-card session-form-card">
+        <form method="POST" action="{{ url_for('career.profile') }}">
+            <div class="form-group">
+                <label for="education">Education</label>
+                <textarea id="education" name="education" rows="3">{{ profile.education }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="skills">Skills</label>
+                <textarea id="skills" name="skills" rows="3">{{ profile.skills }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="interests">Interests</label>
+                <textarea id="interests" name="interests" rows="3">{{ profile.interests }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="certifications">Certifications</label>
+                <textarea id="certifications" name="certifications" rows="2">{{ profile.certifications }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="experience">Experience</label>
+                <textarea id="experience" name="experience" rows="3">{{ profile.experience }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="career_goal">Career Goal</label>
+                <input type="text" id="career_goal" name="career_goal" value="{{ profile.career_goal }}" placeholder="e.g. AI Engineer, Data Analyst">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Save Profile</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

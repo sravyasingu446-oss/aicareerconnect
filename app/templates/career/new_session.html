@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}New Career Session — AI Career Connect{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+    <div class="section-header">
+        <div>
+            <h1>New Career Session</h1>
+            <p class="section-subtitle">Give your session a title and begin a personalized conversation.</p>
+        </div>
+        <a href="{{ url_for('career.sessions') }}" class="btn btn-outline">Back to Sessions</a>
+    </div>
+
+    <div class="auth-card session-form-card">
+        <form method="POST" action="{{ url_for('career.new_session') }}">
+            <div class="form-group">
+                <label for="title">Session Title</label>
+                <input type="text" id="title" name="title" placeholder="Career planning for product management" autofocus>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Session</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
