@@ -6,9 +6,11 @@ Keeps secrets out of application code and supports environment-based overrides.
 """
 
 import os
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 
-load_dotenv()
+# Load environment variables from a .env file if present. Using find_dotenv
+# makes loading robust when the app is started from different working dirs.
+load_dotenv(find_dotenv())
 
 
 class Config:

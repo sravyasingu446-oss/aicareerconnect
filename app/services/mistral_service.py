@@ -47,7 +47,12 @@ def chat(messages: list[dict], system_prompt: str | None = None) -> str:
     str
         The assistant's text reply.
     """
-    client = get_client()
+    try:
+        client = get_client()
+    except ValueError as exc:
+        # Mistral API key not configured — return a harmless message so routes/templates
+        # can render without raising an unhandled exception. Do NOT expose secrets.
+        return '[Mistral API key not configured — set MISTRAL_API_KEY in your .env file]'
     model = current_app.config.get('MISTRAL_MODEL', 'mistral-large-latest')
 
     full_messages = [
